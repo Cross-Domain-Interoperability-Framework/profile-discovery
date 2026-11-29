@@ -291,7 +291,7 @@ A `schema:DefinedTerm` represents a concept drawn from a controlled vocabulary, 
 ### **identifier**
 
 - **Cardinality:** Required if no name or termCode
-- **Content:** string.uri or object reference
+- **Content:** string.uri or schema:PropertyValue (as defined in the CDIF Core guide)
 - **Description:** an identifier string or PropertyValue object specifying the identifier for a term
 
 ### **termCode**
