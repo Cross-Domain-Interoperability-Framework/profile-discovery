@@ -27,6 +27,8 @@ python FrameAndValidate.py examples/exampleCDIFDiscovery.json --validate \
 
 `FrameAndValidate.py` frames the document against `cdifDiscovery-frame.jsonld`, array-wraps the multi-valued properties, then validates against the JSON Schema. Validation is open-world: unknown properties pass.
 
+This schema checks only the discovery additions. It does not include cdifCore, so a record missing Core properties (name, identifier, licence, catalog record) still passes here, and so does an empty object. To validate a complete discovery record, use the CoreDiscovery composite in [doc-corediscovery](https://github.com/Cross-Domain-Interoperability-Framework/doc-corediscovery).
+
 ## Synced from metadataBuildingBlocks
 
 These artifacts are generated and must be re-synced when the source register changes (the sync is manual):
