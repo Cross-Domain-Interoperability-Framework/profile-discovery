@@ -1,7 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://w3id.org/cdif/discovery/2.0/schema",
   "title": "CDIF Discovery",
-  "description": "Profile module for discovery metadata. Currently a thin wrapper that composes cdifCore; reserved for discovery-specific extensions that are not part of the cdifCore foundation.",
+  "description": "Profile module that adds discovery properties to a CDIF record: measurement technique, variables measured, spatial and temporal coverage, quality measurements, and the catalog record's discovery conformance. It does not include cdifCore, so on its own it requires nothing (an empty object validates). A complete discovery record is validated against the CoreDiscovery composite (cdifCore + cdifDiscovery), published as doc-corediscovery.",
   "type": "object",
   "properties": {
     "@context": {
@@ -59,8 +60,7 @@
             "description": "string label associated with the variable in the dataset serialization"
           },
           "schema:description": {
-            "type": "string",
-            "default": "missing"
+            "type": "string"
           },
           "schema:alternateName": {
             "type": "array",
@@ -621,7 +621,7 @@
                   "schema"
                 ],
                 "additionalProperties": true,
-                "description": "Must exactly match the specified @context object."
+                "description": "Optional. If given, must bind time to http://www.w3.org/2006/time# and schema to http://schema.org/; other prefixes may also be declared."
               },
               "@type": {
                 "default": [
@@ -958,43 +958,15 @@
       "type": "object",
       "properties": {
         "@context": {
-          "description": "JSON-LD context declaring the skos namespace prefix. May be a single object or an array of strings and objects.",
-          "anyOf": [
-            {
-              "type": "object",
-              "properties": {
-                "skos": {
-                  "const": "http://www.w3.org/2004/02/skos/core#"
-                }
-              },
-              "required": [
-                "skos"
-              ]
-            },
-            {
-              "type": "array",
-              "items": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "object"
-                  }
-                ]
-              },
-              "contains": {
-                "type": "object",
-                "properties": {
-                  "skos": {
-                    "const": "http://www.w3.org/2004/02/skos/core#"
-                  }
-                },
-                "required": [
-                  "skos"
-                ]
-              }
+          "description": "JSON-LD context (an object) declaring the skos namespace prefix.",
+          "type": "object",
+          "properties": {
+            "skos": {
+              "const": "http://www.w3.org/2004/02/skos/core#"
             }
+          },
+          "required": [
+            "skos"
           ]
         },
         "@id": {
@@ -1427,7 +1399,7 @@
             },
             "time:hasTRS": {
               "type": "string",
-              "description": "identifier for a temporal reference system; default is million years before prsent as a decimal number",
+              "description": "identifier for a temporal reference system; default is million years before present as a decimal number",
               "default": "http://www.opengis.net/def/crs/OGC/0/ChronometricGeologicTime"
             },
             "time:numericPosition": {
@@ -1483,13 +1455,15 @@
         },
         "@language": {
           "type": "string",
-          "description": "BCP 47 language tag (e.g. en, fr, de)."
+          "description": "BCP 47 language tag (e.g. en, en-GB, zh-Hant-TW).",
+          "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
         }
       },
       "required": [
         "@value",
         "@language"
-      ]
+      ],
+      "additionalProperties": false
     }
   }
 }
