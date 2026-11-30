@@ -31,10 +31,16 @@ cdifd:CDIFDefinedTermShape a sh:NodeShape ;
             sh:path schema:inDefinedTermSet ;
             sh:severity sh:Info ],
         [ sh:datatype xsd:string ;
-            sh:message "termCode is a short code or notation for the term within its vocabulary (analogous to skos:notation)" ;
+            sh:message "schema:termCode (a short code or notation for the term within its vocabulary, analogous to skos:notation), if given, must be a string." ;
             sh:minCount 0 ;
             sh:path schema:termCode ;
-            sh:severity sh:Info ] ;
+            sh:severity sh:Warning ],
+        [ sh:datatype xsd:string ;
+            sh:message "schema:name (label) of a DefinedTerm, if given, must be a string." ;
+            sh:path schema:name ],
+        [ sh:message "schema:identifier of a DefinedTerm, if given, must be a string or a schema:PropertyValue." ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:class schema:PropertyValue ] ) ;
+            sh:path schema:identifier ] ;
     sh:target [ a sh:SPARQLTarget ;
             sh:select """
       PREFIX schema: <http://schema.org/>
@@ -93,7 +99,13 @@ cdifd:CDIFIdentifierShape a sh:NodeShape ;
             sh:or ( [ sh:nodeKind sh:IRI ] [ sh:datatype xsd:string ;
                         sh:minLength 5 ] [ sh:class schema:DefinedTerm ] ) ;
             sh:path schema:propertyID ;
-            sh:severity sh:Warning ] ;
+            sh:severity sh:Warning ],
+        [ sh:datatype xsd:string ;
+            sh:message "identifier rules. schema:value of an identifier, if given, must be a string." ;
+            sh:path schema:value ],
+        [ sh:datatype xsd:string ;
+            sh:message "identifier rules. schema:url of an identifier, if given, must be a string." ;
+            sh:path schema:url ] ;
     sh:target [ a sh:SPARQLTarget ;
             sh:select """
       PREFIX schema: <http://schema.org/>
@@ -174,12 +186,15 @@ cdifd:CDIFVariableMeasuredShape a sh:NodeShape ;
             sh:minCount 1 ;
             sh:path schema:propertyID ;
             sh:severity sh:Warning ],
-        [ sh:datatype xsd:string ;
-            sh:message "a variableMeasured should have a text description explaining the variable" ;
+        [ sh:message "a variableMeasured should have a text description explaining the variable" ;
             sh:minCount 1 ;
             sh:minLength 10 ;
             sh:path schema:description ;
             sh:severity sh:Info ],
+        [ sh:datatype xsd:string ;
+            sh:message "schema:description of a variableMeasured, if given, must be a string." ;
+            sh:path schema:description ;
+            sh:severity sh:Warning ],
         [ sh:message "measurementTechnique describes how the variable values were determined" ;
             sh:minCount 0 ;
             sh:or ( [ sh:datatype xsd:string ] [ sh:nodeKind sh:IRI ] [ sh:class schema:DefinedTerm ] ) ;
@@ -239,6 +254,15 @@ cdifd:CDIFVariableMeasuredShape a sh:NodeShape ;
           ?s schema:variableMeasured ?this .
         }
       }""" ] .
+
+cdifd:definedTermValueShape a sh:NodeShape ;
+    sh:property [ sh:datatype xsd:string ;
+            sh:message "schema:name (label) of a DefinedTerm, if given, must be a string." ;
+            sh:path schema:name ],
+        [ sh:message "schema:identifier of a DefinedTerm, if given, must be a string or a schema:PropertyValue." ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:class schema:PropertyValue ] ) ;
+            sh:path schema:identifier ] ;
+    sh:targetClass schema:DefinedTerm .
 
 cdifd:qualityMeasurementNode a sh:NodeShape ;
     sh:property [ sh:message "a quality measurement must specify the Measurement test with a name, IRI ref, or Defined Term" ;
@@ -319,7 +343,10 @@ cdifd:timePositionNode a sh:NodeShape ;
 <https://cdif.org/validation/0.1/skos#ConceptShape> a sh:NodeShape ;
     sh:message "A SKOS Concept must have at least a prefLabel." ;
     sh:nodeKind sh:BlankNodeOrIRI ;
-    sh:property <https://cdif.org/validation/0.1/skos#conceptPrefLabelProperty> ;
+    sh:property [ sh:message "A skos:prefLabel must be a string or a language-tagged string." ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype rdf:langString ] ) ;
+            sh:path skos:prefLabel ],
+        <https://cdif.org/validation/0.1/skos#conceptPrefLabelProperty> ;
     sh:targetClass skos:Concept .
 
 <https://cdif.org/validation/0.1/skos#conceptBroaderNotSelfShape> a sh:NodeShape ;
