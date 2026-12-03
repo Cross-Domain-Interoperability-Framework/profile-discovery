@@ -44,6 +44,9 @@ A resource conforms to the CDIF Discovery profile when its catalog record declar
   ]
 }
 ```
+
+A record conforming to several profiles lists every profile IRI in `dcterms:conformsTo`.
+
 Other properties added in the discovery profile are optional; conformance only requires that the constraints on the properties in the JSON schema and SHACL rules are satisfied.
 
 `schema:subjectOf` is required, and its `dcterms:conformsTo` must include `https://w3id.org/cdif/discovery/2.0`; that pin is what this module adds to the catalog record. The other mandatory properties of a CDIF record (`@id`, `@type`, `name`, `identifier`, `dateModified`, `license` or `conditionsOfAccess`, `url` or `distribution`, and the `https://w3id.org/cdif/core/2.0` declaration on `schema:subjectOf`) come from the core profile (`cdifCore`), which this module does not include. Validate a complete discovery record against the CoreDiscovery composite (cdifCore + cdifDiscovery), published as [doc-corediscovery](https://github.com/Cross-Domain-Interoperability-Framework/doc-corediscovery).
