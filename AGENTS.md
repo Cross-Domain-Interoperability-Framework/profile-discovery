@@ -39,7 +39,7 @@ python FrameAndValidate.py examples/<file>.json --validate \
 
 ## Implementation Guide is self-contained
 
-`CDIFDiscoveryImplementationGuide.md` includes its own **Common data types**
+`CDIFDiscoveryImplementationGuide.md` includes its own **Value types**
 section at the end (Object reference, Defined Term). These foundational
 types are documented in the Core IG, but each profile IG ships its own
 copy so it stands alone — cross-repo links to `profile-core` would break

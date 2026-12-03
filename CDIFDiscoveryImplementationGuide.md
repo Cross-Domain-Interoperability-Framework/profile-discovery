@@ -6,7 +6,8 @@
 - [Conformance](#conformance)
   - [Validation](#validation)
 - [Provenance of the artifacts](#provenance-of-the-artifacts)
-- [Dataset Properties added by Discovery Profile](#dataset-properties-added-by-discovery-profile)
+- [Classes](#classes)
+  - [Dataset Properties added by Discovery Profile](#dataset-properties-added-by-discovery-profile)
   - [dqv:QualityMeasurement](#dqvqualitymeasurement)
   - [GeoCoordinates](#geocoordinates)
   - [GeoShape](#geoshape)
@@ -16,7 +17,7 @@
   - [time:Instant](#timeinstant)
   - [time:Proper Interval](#timeproper-interval)
   - [time:TimePosition](#timetimeposition)
-- [Common data types](#common-data-types)
+- [Value types](#value-types)
   - [Object reference](#object-reference)
   - [Defined Term](#defined-term)
 
@@ -78,279 +79,374 @@ The schema and SHACL files in this repository are generated from the canonical s
 
 Artefacts for the core profile are in this [Github repository](https://github.com/Cross-Domain-Interoperability-Framework/profile-discovery/tree/main) (TBD--update link to release tag)
 
-# Dataset Properties added by Discovery Profile
+# Classes
 
 [^ Back to TOC](#table-of-contents)
 
+The profile module defines, or constrains, the following classes. The first is the dataset itself, to which this module adds properties; the others are the types those properties take as values.
+
+|class|`@type` token|role|
+|-|-|-|
+|[schema:Dataset](#dataset-properties-added-by-discovery-profile)|`schema:Dataset`|The resource the record describes. This module adds the optional discovery properties to it.|
+|[dqv:QualityMeasurement](#dqvqualitymeasurement)|`dqv:QualityMeasurement`|A quality measurement reported to assess the resource.|
+|[GeoCoordinates](#geocoordinates)|`schema:GeoCoordinates`|A point location, as a Place's `geo`.|
+|[GeoShape](#geoshape)|`schema:GeoShape`|A bounding box or line, as a Place's `geo`.|
+|[Place](#place)|`schema:Place`|A named or geolocated place; the value of `spatialCoverage`.|
+|[PropertyValueSpecification](#propertyvaluespecification)|`schema:PropertyValueSpecification`|A `variableMeasured` item that specifies a variable rather than reporting a value.|
+|[sf:SimpleFeature](#sfsimplefeature)|an `sf:` geometry type, e.g. `sf:Point`|A WKT geometry; the value of a Place's `geosparql:hasGeometry`.|
+|[time:Instant](#timeinstant)|`time:Instant`|A bound of a time:ProperInterval.|
+|[time:ProperInterval](#timeproper-interval)|`time:ProperInterval`|A time interval; the object form of `temporalCoverage`.|
+|[time:TimePosition](#timetimeposition)|`time:TimePosition`|The numeric position of a time:Instant in a temporal reference system.|
+
+Values that are structures rather than classes in their own right — object references, `schema:DefinedTerm` — are described under [Value types](#value-types).
+
+## Dataset Properties added by Discovery Profile
+
+[^ Back to TOC](#table-of-contents)
+
+The `schema:Dataset` that the record describes. This module adds the following optional discovery properties to it; the remaining Dataset properties come from the core profile. The catalog record's discovery conformance declaration on `schema:subjectOf` is described under [Conformance](#conformance).
+
+|property|cardinality|content|
+|-|-|-|
+|`measurementTechnique`|Optional, Repeatable|string, [object reference](#object-reference), [DefinedTerm](#defined-term), or skos:Concept (inline, with skos:prefLabel, skos:definition and skos:inScheme)|
+|`variableMeasured`|Optional, Repeatable|schema:PropertyValue or [PropertyValueSpecification](#propertyvaluespecification)|
+|`spatialCoverage`|Optional, Repeatable|[Place](#place)|
+|`temporalCoverage`|Optional, Repeatable|string (ISO 8601) or [time:ProperInterval](#timeproper-interval)|
+
 ### measurementTechnique
 
-- **Cardinality:** Optional, repeatable
-- **Content:** string, [object reference](#object-reference), [DefinedTerm](#defined-term), or skos:Concept (inline, with skos:prefLabel, skos:definition and skos:inScheme)
-- **Description:** The technique, technology, or methodology used for measurement or determination of the dataset values.
+* **Cardinality:** Optional, Repeatable
+* **Content:** string, [object reference](#object-reference), [DefinedTerm](#defined-term), or skos:Concept (inline, with skos:prefLabel, skos:definition and skos:inScheme)
+* **Description:** The technique, technology, or methodology used for measurement or determination of the dataset values.
 
 ### variableMeasured
 
-- **Cardinality:** Optional, repeatable
-- **Content:** schema:PropertyValue or [PropertyValueSpecification](#propertyvaluespecification)
-- **Description:** What the dataset measures (e.g. temperature, pressure). Each item requires `@type` and `name`; its properties are tabulated in the variableMeasured column of the [PropertyValue table in the CDIF Core guide](https://github.com/Cross-Domain-Interoperability-Framework/profile-core/blob/main/CDIFCoreImplementationGuide.md#polymorphism-of-propertyvalue).
+* **Cardinality:** Optional, Repeatable
+* **Content:** schema:PropertyValue or [PropertyValueSpecification](#propertyvaluespecification)
+* **Description:** What the dataset measures (e.g. temperature, pressure). Each item requires `@type` and `name`; its properties are tabulated in the variableMeasured column of the [PropertyValue table in the CDIF Core guide](https://github.com/Cross-Domain-Interoperability-Framework/profile-core/blob/main/CDIFCoreImplementationGuide.md#polymorphism-of-propertyvalue).
 
 ### spatialCoverage
 
-- **Cardinality:** Optional, repeatable
-- **Content:** [Place](#place)
-- **Description:** Geographic extent of the resource content.
+* **Cardinality:** Optional, Repeatable
+* **Content:** [Place](#place)
+* **Description:** Geographic extent of the resource content.
 
 ### temporalCoverage
 
-- **Cardinality:** Optional, repeatable
-- **Content:** string (ISO 8601) or [time:ProperInterval](#timeproper-interval)
-- **Description:** Temporal extent of the resource content. A string is an ISO 8601 calendar date, dateTime, or time interval with calendar date bounds (e.g. '2018-01-22/2018-03-01'). Use a time:ProperInterval for an interval bounded by named eras or numeric ages, or for a calendar-date interval that needs a description.
+* **Cardinality:** Optional, Repeatable
+* **Content:** string (ISO 8601) or [time:ProperInterval](#timeproper-interval)
+* **Description:** Temporal extent of the resource content. A string is an ISO 8601 calendar date, dateTime, or time interval with calendar date bounds (e.g. '2018-01-22/2018-03-01'). Use a time:ProperInterval for an interval bounded by named eras or numeric ages, or for a calendar-date interval that needs a description.
 
 ## dqv:QualityMeasurement
 
 [^ Back to TOC](#table-of-contents)
 
+A quality measurement reported to assess the resource: it names the measure and gives its value. The item type of the Dataset's `dqv:hasQualityMeasurement`.
+
+|property|cardinality|content|
+|-|-|-|
+|`@type`|**Required**, Repeatable|string:uri; must include \'dqv:QualityMeasurement\'|
+|`dqv:isMeasurementOf`|**Required**|string, [object reference](#object-reference), or [DefinedTerm](#defined-term)|
+|`dqv:value`|**Required**|string or number|
+
 ### @type
 
-- **Cardinality:** Required -- \'dqv:QualityMeasurement\', repeatable
+* **Cardinality:** Required, Repeatable
+* **Content:** string:uri; must include \'dqv:QualityMeasurement\'
 
 ### dqv:isMeasurementOf
 
-- **Cardinality:** Required
-- **Content:** string, [object reference](#object-reference), or [DefinedTerm](#defined-term)
-- **Description:** specifies the quality measure type whose value is specified in this QualityMeasurement
+* **Cardinality:** Required
+* **Content:** string, [object reference](#object-reference), or [DefinedTerm](#defined-term)
+* **Description:** specifies the quality measure type whose value is specified in this QualityMeasurement
 
 ### dqv:value
 
-- **Cardinality:** Required
-- **Content:** string or number
-- **Description:** specifies the value of the measure specified
+* **Cardinality:** Required
+* **Content:** string or number
+* **Description:** specifies the value of the measure specified
 
 ## GeoCoordinates
 
 [^ Back to TOC](#table-of-contents)
 
-- A point location specified with latitude and longitude in decimal degrees, using the WGS84 spatial reference system.
+A point location specified with latitude and longitude in decimal degrees, using the WGS84 spatial reference system.
+
+|property|cardinality|content|
+|-|-|-|
+|`@type`|**Required**, Repeatable|string:uri; must include \'schema:GeoCoordinates\'|
+|`latitude`|**Required**|number|
+|`longitude`|**Required**|number|
 
 ### @type
 
-- Required --  [\'schema:GeoCoordinates'\] (string:uri)
+* **Cardinality:** Required, Repeatable
+* **Content:** string:uri; must include \'schema:GeoCoordinates\'
 
 ### latitude
 
-- **Cardinality:** Required
-- **Content:** number
-- **Description:** Decimal degrees, value \>=-90 and \<= 90.
+* **Cardinality:** Required
+* **Content:** number
+* **Description:** Decimal degrees, value \>=-90 and \<= 90.
 
 ### longitude
 
-- **Cardinality:** Required
-- **Content:** number
-- **Description:** east-longitude coordinate in decimal degrees. Value must be \>= -180 and \<= 180.
+* **Cardinality:** Required
+* **Content:** number
+* **Description:** east-longitude coordinate in decimal degrees. Value must be \>= -180 and \<= 180.
 
 ## GeoShape
 
 [^ Back to TOC](#table-of-contents)
 
-- CDIF limits schema:GeoShape to a box or line (schema.org includes other options). Point locations are tuples of {latitude east-longitude} (y x). (documentation from [Science on Schema.org](https://github.com/ESIPFed/science-on-schema.org/blob/develop/guides/Dataset.md#spatial-coverage) see details there)
+CDIF limits schema:GeoShape to a box or line (schema.org includes other options). Point locations are tuples of {latitude east-longitude} (y x). (documentation from [Science on Schema.org](https://github.com/ESIPFed/science-on-schema.org/blob/develop/guides/Dataset.md#spatial-coverage) see details there)
+
+|property|cardinality|content|
+|-|-|-|
+|`@type`|**Required**, Repeatable|string:uri; must include \'GeoShape\'|
+|`box`|Required if no line|string|
+|`line`|Required if no box|string|
 
 ### @type
 
-- **Cardinality:** Required -- \'GeoShape\'
-- **Content:** string:uri
+* **Cardinality:** Required, Repeatable
+* **Content:** string:uri; must include \'GeoShape\'
 
 ### box
 
-- **Cardinality:** Required if no line
-- **Content:** string
-- **Description:** A rectangular (in lat-long space) extent specified by two points, the first in the lower left (southwest) corner and the second in the upper right (northeast) corner. The schema.org [GeoShape](https://schema.org/GeoShape) documentation states *Either whitespace or commas can be used to separate latitude and longitude; whitespace should be used when writing a list of several such points*.\" Since the box is a list of points, a space should be used to separate the latitude and longitude values. The two corner coordinate points are separated by a space. \'East longitude\' means positive longitude values are east of the prime (Greenwich) meridian.
+* **Cardinality:** Required if no line
+* **Content:** string
+* **Description:** A rectangular (in lat-long space) extent specified by two points, the first in the lower left (southwest) corner and the second in the upper right (northeast) corner. The schema.org [GeoShape](https://schema.org/GeoShape) documentation states *Either whitespace or commas can be used to separate latitude and longitude; whitespace should be used when writing a list of several such points*.\" Since the box is a list of points, a space should be used to separate the latitude and longitude values. The two corner coordinate points are separated by a space. \'East longitude\' means positive longitude values are east of the prime (Greenwich) meridian.
 
 ### line
 
-- **Cardinality:** Required if no box
-- **Content:** string
-- **Description:** a series of two or more points. Use for extents like a ship track, flight path, or foot traverse.
+* **Cardinality:** Required if no box
+* **Content:** string
+* **Description:** a series of two or more points. Use for extents like a ship track, flight path, or foot traverse.
 
 ## Place
 
 [^ Back to TOC](#table-of-contents)
 
-- A named or geolocated place; the value of `spatialCoverage`. At least one of name, identifier, geo, or geosparql:hasGeometry is required. `alternateName` and `additionalType` may also be given.
+A named or geolocated place; the value of `spatialCoverage`. At least one of name, identifier, geo, or geosparql:hasGeometry is required. `alternateName` and `additionalType` may also be given.
+
+|property|cardinality|content|
+|-|-|-|
+|`name`|Required if no identifier, geo, or geosparql:hasGeometry|string or [DefinedTerm](#defined-term)|
+|`identifier`|Required if no name, geo, or geosparql:hasGeometry|string or schema:PropertyValue (as defined in the CDIF Core guide)|
+|`geo`|Required if no name, identifier, or geosparql:hasGeometry|[GeoCoordinates](#geocoordinates) or [GeoShape](#geoshape)|
+|`geosparql:hasGeometry`|Required if no name, identifier, or geo|[sf:SimpleFeature](#sfsimplefeature)|
+|`@type`|Optional, Repeatable|string:uri; must include \'schema:Place\' when present|
 
 ### @type
 
-- **Cardinality:** Optional -- \'schema:Place\', repeatable
-- **Content:** string:uri
+* **Cardinality:** Optional, Repeatable
+* **Content:** string:uri; must include \'schema:Place\' when present
 
 ### name
 
-- **Cardinality:** Required if no identifier, geo, or geosparql:hasGeometry
-- **Content:** string or [DefinedTerm](#defined-term)
-- **Description:** A place name for the location, either as a string or a DefinedTerm from a gazetteer.
+* **Cardinality:** Required if no identifier, geo, or geosparql:hasGeometry
+* **Content:** string or [DefinedTerm](#defined-term)
+* **Description:** A place name for the location, either as a string or a DefinedTerm from a gazetteer.
 
 ### identifier
 
-- **Cardinality:** Required if no name, geo, or geosparql:hasGeometry
-- **Content:** string or schema:PropertyValue (as defined in the CDIF Core guide)
-- **Description:** Formal identifier for the place (e.g. a ROR identifier for a facility).
+* **Cardinality:** Required if no name, geo, or geosparql:hasGeometry
+* **Content:** string or schema:PropertyValue (as defined in the CDIF Core guide)
+* **Description:** Formal identifier for the place (e.g. a ROR identifier for a facility).
 
 ### geo
 
-- **Cardinality:** Required if no name, identifier, or geosparql:hasGeometry
-- **Content:** [GeoCoordinates](#geocoordinates) or [GeoShape](#geoshape)
-- **Description:** A single point location, bounding box, or line.
+* **Cardinality:** Required if no name, identifier, or geosparql:hasGeometry
+* **Content:** [GeoCoordinates](#geocoordinates) or [GeoShape](#geoshape)
+* **Description:** A single point location, bounding box, or line.
 
 ### geosparql:hasGeometry
 
-- **Cardinality:** Required if no name, identifier, or geo
-- **Content:** [sf:SimpleFeature](#sfsimplefeature)
-- **Description:** A single WKT geometry. The location should be the same as the geo point, or contained within the geo bounding box.
+* **Cardinality:** Required if no name, identifier, or geo
+* **Content:** [sf:SimpleFeature](#sfsimplefeature)
+* **Description:** A single WKT geometry. The location should be the same as the geo point, or contained within the geo bounding box.
 
 ## PropertyValueSpecification
 
 [^ Back to TOC](#table-of-contents)
 
-- Description of the kind of value expected for a variable, rather than an observed
-  result. A `schema:variableMeasured` item may be typed `schema:PropertyValueSpecification`
-  instead of `schema:PropertyValue` when it states the permitted range, default or unit
-  of a variable -- as a protocol or method description does -- and otherwise carries the
-  same properties as any other `variableMeasured` item.
+Description of the kind of value expected for a variable, rather than an observed
+result. A `schema:variableMeasured` item may be typed `schema:PropertyValueSpecification`
+instead of `schema:PropertyValue` when it states the permitted range, default or unit
+of a variable -- as a protocol or method description does -- and otherwise carries the
+same properties as any other `variableMeasured` item.
 
-- **Not the same as an API query parameter.** `schema:PropertyValueSpecification` is also
-  used for the parameters of a `schema:potentialAction` on a WebAPI distribution, where it
-  carries `schema:valueName`, `schema:valueRequired` and `schema:valuePattern`. Those three
-  properties belong to that use only and are not part of a `variableMeasured` item. They are
-  documented in the [CDIF Core profile](https://github.com/Cross-Domain-Interoperability-Framework/profile-core/blob/main/CDIFCoreImplementationGuide.md#propertyvaluespecification),
-  which owns the WebAPI and Action shapes and reaches them from `query-input`.
+**Not the same as an API query parameter.** `schema:PropertyValueSpecification` is also
+used for the parameters of a `schema:potentialAction` on a WebAPI distribution, where it
+carries `schema:valueName`, `schema:valueRequired` and `schema:valuePattern`. Those three
+properties belong to that use only and are not part of a `variableMeasured` item. They are
+documented in the [CDIF Core profile](https://github.com/Cross-Domain-Interoperability-Framework/profile-core/blob/main/CDIFCoreImplementationGuide.md#propertyvaluespecification),
+which owns the WebAPI and Action shapes and reaches them from `query-input`.
+
+|property|cardinality|content|
+|-|-|-|
+|`@type`|**Required**, Repeatable|string:uri; must include `'PropertyValueSpecification'`|
+|`description`|Optional|string|
 
 ### @type
 
-- **Cardinality:** Required -- `'PropertyValueSpecification'`, repeatable
+* **Cardinality:** Required, Repeatable
+* **Content:** string:uri; must include `'PropertyValueSpecification'`
 
 ### description
 
-- **Cardinality:** Optional
-- **Content:** string
-- **Description:** Explanation of the meaning of the variable, its range of values, datatype, etc.
+* **Cardinality:** Optional
+* **Content:** string
+* **Description:** Explanation of the meaning of the variable, its range of values, datatype, etc.
 
 ## sf:SimpleFeature
 
 [^ Back to TOC](#table-of-contents)
 
-- The value of a [Place](#place)'s `geosparql:hasGeometry`: a single object (not an array), optional on the Place.
+The value of a [Place](#place)'s `geosparql:hasGeometry`: a single object (not an array), optional on the Place.
+
+|property|cardinality|content|
+|-|-|-|
+|`geosparql:asWKT`|**Required**|typed string -- a single object {\"@type\": \"geosparql:wktLiteral\", \"@value\": string}|
+|`@type`|Optional, Repeatable|string:uri|
+|`geosparql:crs`|Optional|[object reference](#object-reference)|
 
 ### @type
 
-- **Cardinality:** Optional, repeatable
-- **Content:** string:uri
-- **Description:** should be an sf: simple feature geometry type (http://www.opengis.net/ont/sf#), e.g. sf:Point, sf:Polygon. See https://opengeospatial.github.io/ogc-geosparql/geosparql11/sf_geometries.ttl
+* **Cardinality:** Optional, Repeatable
+* **Content:** string:uri
+* **Description:** should be an sf: simple feature geometry type (http://www.opengis.net/ont/sf#), e.g. sf:Point, sf:Polygon. See https://opengeospatial.github.io/ogc-geosparql/geosparql11/sf_geometries.ttl
 
 ### geosparql:asWKT
 
-- **Cardinality:** Required
-- **Content:** typed string -- a single object {\"@type\": \"geosparql:wktLiteral\", \"@value\": string}
-- **Description:** geosparql specifies that a well known text (WKT) geometry object has an \@value that is a WKT string (e.g. \'POINT(-76 -18)\'), and an \@type \"geosparql:wktLiteral\". Give \@type as a single string; the array form is deprecated (invalid JSON-LD).
+* **Cardinality:** Required
+* **Content:** typed string -- a single object {\"@type\": \"geosparql:wktLiteral\", \"@value\": string}
+* **Description:** geosparql specifies that a well known text (WKT) geometry object has an \@value that is a WKT string (e.g. \'POINT(-76 -18)\'), and an \@type \"geosparql:wktLiteral\". Give \@type as a single string; the array form is deprecated (invalid JSON-LD).
 
 ### geosparql:crs
 
-- **Cardinality:** Optional
-- **Content:** [object reference](#object-reference)
-- **Description:** specify the coordinate reference system for the coordinate numbers in the WKT location description.
+* **Cardinality:** Optional
+* **Content:** [object reference](#object-reference)
+* **Description:** specify the coordinate reference system for the coordinate numbers in the WKT location description.
 
 ## time:Instant
 
 [^ Back to TOC](#table-of-contents)
 
-- A bound of a [time:ProperInterval](#timeproper-interval), located either by a numeric position in a temporal reference system or by a calendar date. In an interval bounded only by instants, both bounds use the same form; beside a named era, each bound may be either.
+A bound of a [time:ProperInterval](#timeproper-interval), located either by a numeric position in a temporal reference system or by a calendar date. In an interval bounded only by instants, both bounds use the same form; beside a named era, each bound may be either.
+
+|property|cardinality|content|
+|-|-|-|
+|`@type`|**Required**, Repeatable|string:uri; must include \'time:Instant\'|
+|`time:inTimePosition`|Choice-one of time:inTimePosition, time:inXSDDate is required|[time:TimePosition](#timetimeposition)|
+|`time:inXSDDate`|Choice-one of time:inTimePosition, time:inXSDDate is required|string (xsd:date, YYYY-MM-DD)|
 
 ### @type
 
-- **Cardinality:** Required -- \'time:Instant\', repeatable
-- **Content:** string:uri
+* **Cardinality:** Required, Repeatable
+* **Content:** string:uri; must include \'time:Instant\'
 
 Choice:
 
 ### time:inTimePosition
 
-- **Cardinality:** Choice-one of time:inTimePosition, time:inXSDDate is required
-- **Content:** [time:TimePosition](#timetimeposition)
-- **Description:** numeric position of the instant in a temporal reference system, for intervals with numeric age bounds
+* **Cardinality:** Choice-one of time:inTimePosition, time:inXSDDate is required
+* **Content:** [time:TimePosition](#timetimeposition)
+* **Description:** numeric position of the instant in a temporal reference system, for intervals with numeric age bounds
 
 OR:
 
 ### time:inXSDDate
 
-- **Cardinality:** Choice-one of time:inTimePosition, time:inXSDDate is required
-- **Content:** string (xsd:date, YYYY-MM-DD)
-- **Description:** calendar date of the instant, as an xsd:date (YYYY-MM-DD, optionally with a time zone offset), for intervals with calendar date bounds
+* **Cardinality:** Choice-one of time:inTimePosition, time:inXSDDate is required
+* **Content:** string (xsd:date, YYYY-MM-DD)
+* **Description:** calendar date of the instant, as an xsd:date (YYYY-MM-DD, optionally with a time zone offset), for intervals with calendar date bounds
 
 ## time:Proper Interval
 
 [^ Back to TOC](#table-of-contents)
 
-- Intervals can be bounded by named ordinal eras (e.g. Jurassic, Tang dynasty, Paleolithic) identified by URI, by numeric bounds that are time coordinates in a specified reference system (a time:Instant located by the TimePosition data type), or by calendar dates (a time:Instant located by an xsd:date). The calendar-date form is the object alternative to an ISO 8601 interval string, for when the interval needs a description. This implementation is a simplified profile based on the [W3C OWL time specification](https://www.w3.org/TR/owl-time/), using the [http://www.w3.org/2006/time#](http://www.w3.org/2006/time) namespace, which is included in the default context for this profile.
+Intervals can be bounded by named ordinal eras (e.g. Jurassic, Tang dynasty, Paleolithic) identified by URI, by numeric bounds that are time coordinates in a specified reference system (a time:Instant located by the TimePosition data type), or by calendar dates (a time:Instant located by an xsd:date). The calendar-date form is the object alternative to an ISO 8601 interval string, for when the interval needs a description. This implementation is a simplified profile based on the [W3C OWL time specification](https://www.w3.org/TR/owl-time/), using the [http://www.w3.org/2006/time#](http://www.w3.org/2006/time) namespace, which is included in the default context for this profile.
+
+|property|cardinality|content|
+|-|-|-|
+|`@type`|**Required**, Repeatable|string:uri; must include \'time:ProperInterval\'|
+|`time:intervalStartedBy`|Choice-at least one of time:intervalFinishedBy, time:intervalStartedBy is required|string (URI or CURIE of a named era, e.g. isc:LowerDevonian)|
+|`time:intervalFinishedBy`|Choice-at least one of time:intervalFinishedBy, time:intervalStartedBy is required|string (URI or CURIE of a named era, e.g. isc:LowerDevonian)|
+|`time:hasBeginning`|Choice-at least one of time:hasBeginning, time:hasEnd is required|[time:Instant](#timeinstant)|
+|`time:hasEnd`|Choice-at least one of time:hasBeginning, time:hasEnd is required|[time:Instant](#timeinstant)|
+|`description`|Optional|string|
 
 ### @type
 
-- **Cardinality:** Required -- \'time:ProperInterval\', repeatable
-- **Content:** string:uri
+* **Cardinality:** Required, Repeatable
+* **Content:** string:uri; must include \'time:ProperInterval\'
 
 ### description
 
-- **Cardinality:** Optional
-- **Content:** string
-- **Description:** Text description of the time interval. If defined by an ISO8601 time interval string, put that here.
+* **Cardinality:** Optional
+* **Content:** string
+* **Description:** Text description of the time interval. If defined by an ISO8601 time interval string, put that here.
 
 Choice:
 
 ### time:intervalStartedBy
 
-- **Cardinality:** Choice-at least one of time:intervalFinishedBy, time:intervalStartedBy is required
-- **Content:** string (URI or CURIE of a named era, e.g. isc:LowerDevonian)
-- **Description:** identifier for a named time ordinal era that is older bound of time interval, e.g. \'isc:LowerDevonian\'
+* **Cardinality:** Choice-at least one of time:intervalFinishedBy, time:intervalStartedBy is required
+* **Content:** string (URI or CURIE of a named era, e.g. isc:LowerDevonian)
+* **Description:** identifier for a named time ordinal era that is older bound of time interval, e.g. \'isc:LowerDevonian\'
 
 ### time:intervalFinishedBy
 
-- **Cardinality:** Choice-at least one of time:intervalFinishedBy, time:intervalStartedBy is required
-- **Content:** string (URI or CURIE of a named era, e.g. isc:LowerDevonian)
-- **Description:** identifier for a named time ordinal era that is younger bound of time interval, e.g. \'isc:LowerDevonian\'
+* **Cardinality:** Choice-at least one of time:intervalFinishedBy, time:intervalStartedBy is required
+* **Content:** string (URI or CURIE of a named era, e.g. isc:LowerDevonian)
+* **Description:** identifier for a named time ordinal era that is younger bound of time interval, e.g. \'isc:LowerDevonian\'
 
 OR:
 
 ### time:hasBeginning
 
-- **Cardinality:** Choice-at least one of time:hasBeginning, time:hasEnd is required
-- **Content:** [time:Instant](#timeinstant)
-- **Description:** Temporal position for the beginning (older bound) of the interval, located by a numeric value in a temporal reference system or by a calendar date
+* **Cardinality:** Choice-at least one of time:hasBeginning, time:hasEnd is required
+* **Content:** [time:Instant](#timeinstant)
+* **Description:** Temporal position for the beginning (older bound) of the interval, located by a numeric value in a temporal reference system or by a calendar date
 
 ### time:hasEnd
 
-- **Cardinality:** Choice-at least one of time:hasBeginning, time:hasEnd is required
-- **Content:** [time:Instant](#timeinstant)
-- **Description:** Temporal position for the end (younger bound) of the interval, located by a numeric value in a temporal reference system or by a calendar date
+* **Cardinality:** Choice-at least one of time:hasBeginning, time:hasEnd is required
+* **Content:** [time:Instant](#timeinstant)
+* **Description:** Temporal position for the end (younger bound) of the interval, located by a numeric value in a temporal reference system or by a calendar date
 
 ## time:TimePosition
 
 [^ Back to TOC](#table-of-contents)
 
+The numeric position of a [time:Instant](#timeinstant) in a temporal reference system; the value of `time:inTimePosition`.
+
+|property|cardinality|content|
+|-|-|-|
+|`@type`|**Required**, Repeatable|string:uri; must include \'time:TimePosition\'|
+|`time:hasTRS`|**Required**|string.uri or [object reference](#object-reference)|
+|`time:numericPosition`|**Required**|number|
+
 ### @type
 
-- **Cardinality:** Required -- \'time:TimePosition\', repeatable
-- **Content:** string:uri
+* **Cardinality:** Required, Repeatable
+* **Content:** string:uri; must include \'time:TimePosition\'
 
 ### time:hasTRS
 
-- **Cardinality:** Required
-- **Content:** string.uri or [object reference](#object-reference)
-- **Description:** identifier for a temporal reference system; default is million years before prsent as a decimal number. Default is http://www.opengis.net/def/crs/OGC/0/ChronometricGeologicTime
+* **Cardinality:** Required
+* **Content:** string.uri or [object reference](#object-reference)
+* **Description:** identifier for a temporal reference system; default is million years before prsent as a decimal number. Default is http://www.opengis.net/def/crs/OGC/0/ChronometricGeologicTime
 
 ### time:numericPosition
 
-- **Cardinality:** Required
-- **Content:** number
-- **Description:** Number that locates a temporal position in the reference frame defined by the hasTRS property.
+* **Cardinality:** Required
+* **Content:** number
+* **Description:** Number that locates a temporal position in the reference frame defined by the hasTRS property.
 
-# Common data types
+# Value types
 
 [^ Back to TOC](#table-of-contents)
 
@@ -376,31 +472,39 @@ is the correct syntax to implement an object reference. Throughout this document
 
 A `schema:DefinedTerm` represents a concept drawn from a controlled vocabulary, providing a human-readable name together with a resolvable identifier and a link to the vocabulary that defines it.
 
+|property|cardinality|content|
+|-|-|-|
+|`@type`|**Required**, Repeatable|string.uri; must include 'DefinedTerm'|
+|`name`|Required if no identifier or termCode|string|
+|`identifier`|Required if no name or termCode|string.uri or schema:PropertyValue (as defined in the CDIF Core guide)|
+|`termCode`|Required if no name or identifier|string|
+|`inDefinedTermSet`|Optional|string or [object reference](#object-reference)|
+
 ### **@type**
 
-- **Cardinality:** Required – 'DefinedTerm', Repeatable
-- **Content:** string.uri
+* **Cardinality:** Required, Repeatable
+* **Content:** string.uri; must include 'DefinedTerm'
 
 ### **name**
 
-- **Cardinality:** Required if no identifier or termCode
-- **Content:** string
-- **Description:** label for the term
+* **Cardinality:** Required if no identifier or termCode
+* **Content:** string
+* **Description:** label for the term
 
 ### **identifier**
 
-- **Cardinality:** Required if no name or termCode
-- **Content:** string.uri or schema:PropertyValue (as defined in the CDIF Core guide)
-- **Description:** an identifier string or PropertyValue object specifying the identifier for a term
+* **Cardinality:** Required if no name or termCode
+* **Content:** string.uri or schema:PropertyValue (as defined in the CDIF Core guide)
+* **Description:** an identifier string or PropertyValue object specifying the identifier for a term
 
 ### **termCode**
 
-- **Cardinality:** Required if no name or identifier
-- **Content:** string
-- **Description:** A representative code for this keyword in the controlled vocabulary. Analogous to `skos:Notation`.
+* **Cardinality:** Required if no name or identifier
+* **Content:** string
+* **Description:** A representative code for this keyword in the controlled vocabulary. Analogous to `skos:Notation`.
 
 ### **inDefinedTermSet**
 
-- **Cardinality:** Optional
-- **Content:** string or [object reference](#object-reference)
-- **Description:** Name for the controlled vocabulary responsible for this keyword.
+* **Cardinality:** Optional
+* **Content:** string or [object reference](#object-reference)
+* **Description:** Name for the controlled vocabulary responsible for this keyword.
