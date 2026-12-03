@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://w3id.org/cdif/discovery/2.0/schema",
   "title": "CDIF Discovery",
-  "description": "Profile module that adds discovery properties to a CDIF record: measurement technique, variables measured, spatial and temporal coverage, quality measurements, and the catalog record's discovery conformance. It does not include cdifCore, so on its own it requires nothing (an empty object validates). A complete discovery record is validated against the CoreDiscovery composite (cdifCore + cdifDiscovery), published as doc-corediscovery.",
+  "description": "Profile module that adds discovery properties to a CDIF record: measurement technique, variables measured, spatial and temporal coverage, quality measurements, and the catalog record's discovery conformance. It does not include cdifCore, so on its own it requires only schema:subjectOf declaring the discovery/2.0 conformance URI (review K5); the other mandatory properties come from cdifCore. A complete discovery record is validated against the CoreDiscovery composite (cdifCore + cdifDiscovery), published as doc-corediscovery.",
   "type": "object",
   "properties": {
     "@context": {
@@ -106,19 +106,8 @@
             }
           },
           "schema:measurementTechnique": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "$ref": "#/$defs/ObjectReference",
-                "description": "reference to a skos concept"
-              },
-              {
-                "$ref": "#/$defs/DefinedTerm"
-              }
-            ],
-            "description": "Text description or URI specifying how values for the variable were obtained."
+            "$ref": "#/$defs/cdifConceptOrTermOrString",
+            "description": "Text description or URI specifying how values for the variable were obtained. A string, an object reference, a schema:DefinedTerm or an inline skos:Concept, the shared cdifConceptOrTermOrString union used for the dataset-level property; until 2026-12-01 this hand-written anyOf omitted skos:Concept (review K6)."
           },
           "schema:propertyID": {
             "type": "array",
@@ -139,7 +128,7 @@
           },
           "schema:unitText": {
             "type": "string",
-            "description": "unit of measurement as text"
+            "description": "Unit of measurement as text. On a variable typed both schema:PropertyValue and cdi:InstanceVariable, schema:unitText / schema:unitCode are the unit properties, and cdif:simpleUnitOfMeasure may also appear; a RepresentedVariable, or an InstanceVariable that is not also a PropertyValue, uses simpleUnitOfMeasure instead (review F3)."
           },
           "schema:unitCode": {
             "anyOf": [
@@ -330,7 +319,7 @@
                 "type": "string"
               },
               {
-                "description": "Properties for a schema.org identifier (schema:PropertyValue pattern).\n**Union-type policy:** In CDIF profile UML models an attribute typed as\nschema:Identifier / schema:PropertyValue is represented by a single attribute\nof that class type. The JSON Schema implementation permits the property value\nto be EITHER a plain string (interpreted as the bare identifier value) OR a\nfull schema:PropertyValue object (with explicit @type, propertyID, value).\nConsumers should accept either form.\n",
+                "description": "Properties for a schema.org identifier (schema:PropertyValue pattern).\n**Union-type policy:** In CDIF profile UML models an attribute typed as\nschema:Identifier / schema:PropertyValue is represented by a single attribute\nof that class type. This block is the schema:PropertyValue object: @type and\nschema:value or schema:url are required. A plain string is accepted only where\nthe using schema adds its own string branch, as cdifCore does for the\nDataset's schema:identifier (review IG-1.5-schemaIdentifier).\n",
                 "type": "object",
                 "properties": {
                   "@type": {
@@ -505,20 +494,29 @@
                   "type": "string"
                 },
                 "minItems": 1,
-                "description": "MUST be sf: (<http://www.opengis.net/ont/sf#>) SimpleFeature geometry type. See https://opengeospatial.github.io/ogc-geosparql/geosparql11/sf_geometries.ttl"
+                "description": "Optional; should be an sf: (<http://www.opengis.net/ont/sf#>) SimpleFeature geometry type -- nothing checks it (review IG-1.2-simpleFeature). See https://opengeospatial.github.io/ogc-geosparql/geosparql11/sf_geometries.ttl"
               },
               "geosparql:asWKT": {
                 "type": "object",
                 "properties": {
                   "@type": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    },
-                    "contains": {
-                      "const": "geosparql:wktLiteral"
-                    },
-                    "minItems": 1
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "geosparql:wktLiteral"
+                      },
+                      {
+                        "type": "array",
+                        "description": "deprecated, invalid JSON-LD; use the string form",
+                        "items": {
+                          "type": "string"
+                        },
+                        "contains": {
+                          "const": "geosparql:wktLiteral"
+                        },
+                        "minItems": 1
+                      }
+                    ]
                   },
                   "@value": {
                     "type": "string",
@@ -775,27 +773,28 @@
             ]
           },
           "dqv:value": {
-            "description": "the reported result of the quality measure, as a string, a number, or a defined term from a vocabulary",
+            "description": "The reported result of the quality measure, as a string or a number. A vocabulary term identifies the measure, in dqv:isMeasurementOf, not the result; until 2026-12-01 this also accepted a schema:DefinedTerm (review G7).",
             "anyOf": [
               {
                 "type": "string"
               },
               {
                 "type": "number"
-              },
-              {
-                "$ref": "#/$defs/DefinedTerm"
               }
             ]
           }
         },
         "required": [
+          "@type",
           "dqv:isMeasurementOf",
           "dqv:value"
         ]
       }
     },
     "schema:subjectOf": {
+      "required": [
+        "dcterms:conformsTo"
+      ],
       "properties": {
         "dcterms:conformsTo": {
           "contains": {
@@ -814,6 +813,9 @@
       }
     }
   },
+  "required": [
+    "schema:subjectOf"
+  ],
   "$defs": {
     "cdifConceptOrTermOrString": {
       "title": "CDIF Concept-or-Term-or-String",
@@ -878,7 +880,7 @@
               "type": "string"
             },
             {
-              "description": "Properties for a schema.org identifier (schema:PropertyValue pattern).\n**Union-type policy:** In CDIF profile UML models an attribute typed as\nschema:Identifier / schema:PropertyValue is represented by a single attribute\nof that class type. The JSON Schema implementation permits the property value\nto be EITHER a plain string (interpreted as the bare identifier value) OR a\nfull schema:PropertyValue object (with explicit @type, propertyID, value).\nConsumers should accept either form.\n",
+              "description": "Properties for a schema.org identifier (schema:PropertyValue pattern).\n**Union-type policy:** In CDIF profile UML models an attribute typed as\nschema:Identifier / schema:PropertyValue is represented by a single attribute\nof that class type. This block is the schema:PropertyValue object: @type and\nschema:value or schema:url are required. A plain string is accepted only where\nthe using schema adds its own string branch, as cdifCore does for the\nDataset's schema:identifier (review IG-1.5-schemaIdentifier).\n",
               "type": "object",
               "properties": {
                 "@type": {
@@ -1434,8 +1436,16 @@
               "minItems": 1
             },
             "time:hasTRS": {
-              "type": "string",
-              "description": "identifier for a temporal reference system; default is million years before present as a decimal number",
+              "description": "identifier for a temporal reference system, as a URI string or an object reference ({\"@id\": ...}), matching the SHACL rule and the guide (review IG-1.2-hasTRS); default is million years before present as a decimal number",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uri"
+                },
+                {
+                  "$ref": "#/$defs/ObjectReference"
+                }
+              ],
               "default": "http://www.opengis.net/def/crs/OGC/0/ChronometricGeologicTime"
             },
             "time:numericPosition": {
