@@ -258,7 +258,7 @@ Artefacts for the core profile are in this [Github repository](https://github.co
 
 [^ Back to TOC](#table-of-contents)
 
-- A bound of a [time:ProperInterval](#timeproper-interval), located either by a numeric position in a temporal reference system or by a calendar date. Both bounds of one interval use the same form.
+- A bound of a [time:ProperInterval](#timeproper-interval), located either by a numeric position in a temporal reference system or by a calendar date. In an interval bounded only by instants, both bounds use the same form; beside a named era, each bound may be either.
 
 ### @type
 
