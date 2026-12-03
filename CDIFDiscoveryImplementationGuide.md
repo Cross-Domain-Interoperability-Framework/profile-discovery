@@ -10,8 +10,10 @@
   - [dqv:QualityMeasurement](#dqvqualitymeasurement)
   - [GeoCoordinates](#geocoordinates)
   - [GeoShape](#geoshape)
+  - [Place](#place)
   - [PropertyValueSpecification](#propertyvaluespecification)
   - [sf:SimpleFeature](#sfsimplefeature)
+  - [time:Instant](#timeinstant)
   - [time:Proper Interval](#timeproper-interval)
   - [time:TimePosition](#timetimeposition)
 - [Common data types](#common-data-types)
@@ -44,6 +46,8 @@ A resource conforms to the CDIF Discovery profile when its catalog record declar
 ```
 Other properties added in the discovery profile are optional; conformance only requires that the constraints on the properties in the JSON schema and SHACL rules are satisfied.
 
+`schema:subjectOf` is required, and its `dcterms:conformsTo` must include `https://w3id.org/cdif/discovery/2.0`; that pin is what this module adds to the catalog record. The other mandatory properties of a CDIF record (`@id`, `@type`, `name`, `identifier`, `dateModified`, `license` or `conditionsOfAccess`, `url` or `distribution`, and the `https://w3id.org/cdif/core/2.0` declaration on `schema:subjectOf`) come from the core profile (`cdifCore`), which this module does not include. Validate a complete discovery record against the CoreDiscovery composite (cdifCore + cdifDiscovery), published as [doc-corediscovery](https://github.com/Cross-Domain-Interoperability-Framework/doc-corediscovery).
+
 ## Validation
 
 [^ Back to TOC](#table-of-contents)
@@ -75,6 +79,30 @@ Artefacts for the core profile are in this [Github repository](https://github.co
 
 [^ Back to TOC](#table-of-contents)
 
+### measurementTechnique
+
+- **Cardinality:** Optional, repeatable
+- **Content:** string, [object reference](#object-reference), [DefinedTerm](#defined-term), or skos:Concept (inline, with skos:prefLabel, skos:definition and skos:inScheme)
+- **Description:** The technique, technology, or methodology used for measurement or determination of the dataset values.
+
+### variableMeasured
+
+- **Cardinality:** Optional, repeatable
+- **Content:** schema:PropertyValue or [PropertyValueSpecification](#propertyvaluespecification)
+- **Description:** What the dataset measures (e.g. temperature, pressure). Each item requires `@type` and `name`; its properties are tabulated in the variableMeasured column of the [PropertyValue table in the CDIF Core guide](https://github.com/Cross-Domain-Interoperability-Framework/profile-core/blob/main/CDIFCoreImplementationGuide.md#polymorphism-of-propertyvalue).
+
+### spatialCoverage
+
+- **Cardinality:** Optional, repeatable
+- **Content:** [Place](#place)
+- **Description:** Geographic extent of the resource content.
+
+### temporalCoverage
+
+- **Cardinality:** Optional, repeatable
+- **Content:** string (ISO 8601) or [time:ProperInterval](#timeproper-interval)
+- **Description:** Temporal extent of the resource content. A string is an ISO 8601 calendar date, dateTime, or time interval with calendar date bounds (e.g. '2018-01-22/2018-03-01'). Use a time:ProperInterval for an interval bounded by named eras or numeric ages, or for a calendar-date interval that needs a description.
+
 ## dqv:QualityMeasurement
 
 [^ Back to TOC](#table-of-contents)
@@ -92,7 +120,7 @@ Artefacts for the core profile are in this [Github repository](https://github.co
 ### dqv:value
 
 - **Cardinality:** Required
-- **Content:** string or [DefinedTerm](#defined-term)
+- **Content:** string or number
 - **Description:** specifies the value of the measure specified
 
 ## GeoCoordinates
@@ -140,6 +168,41 @@ Artefacts for the core profile are in this [Github repository](https://github.co
 - **Content:** string
 - **Description:** a series of two or more points. Use for extents like a ship track, flight path, or foot traverse.
 
+## Place
+
+[^ Back to TOC](#table-of-contents)
+
+- A named or geolocated place; the value of `spatialCoverage`. At least one of name, identifier, geo, or geosparql:hasGeometry is required. `alternateName` and `additionalType` may also be given.
+
+### @type
+
+- **Cardinality:** Optional -- \'schema:Place\', repeatable
+- **Content:** string:uri
+
+### name
+
+- **Cardinality:** Required if no identifier, geo, or geosparql:hasGeometry
+- **Content:** string or [DefinedTerm](#defined-term)
+- **Description:** A place name for the location, either as a string or a DefinedTerm from a gazetteer.
+
+### identifier
+
+- **Cardinality:** Required if no name, geo, or geosparql:hasGeometry
+- **Content:** string or schema:PropertyValue (as defined in the CDIF Core guide)
+- **Description:** Formal identifier for the place (e.g. a ROR identifier for a facility).
+
+### geo
+
+- **Cardinality:** Required if no name, identifier, or geosparql:hasGeometry
+- **Content:** [GeoCoordinates](#geocoordinates) or [GeoShape](#geoshape)
+- **Description:** A single point location, bounding box, or line.
+
+### geosparql:hasGeometry
+
+- **Cardinality:** Required if no name, identifier, or geo
+- **Content:** [sf:SimpleFeature](#sfsimplefeature)
+- **Description:** A single WKT geometry. The location should be the same as the geo point, or contained within the geo bounding box.
+
 ## PropertyValueSpecification
 
 [^ Back to TOC](#table-of-contents)
@@ -171,17 +234,19 @@ Artefacts for the core profile are in this [Github repository](https://github.co
 
 [^ Back to TOC](#table-of-contents)
 
+- The value of a [Place](#place)'s `geosparql:hasGeometry`: a single object (not an array), optional on the Place.
+
 ### @type
 
-- **Cardinality:** Required
+- **Cardinality:** Optional, repeatable
 - **Content:** string:uri
-- **Description:** Must be MUST be sf:SimpleFeature geometry type (http://www.opengis.net/ont/sf#). See https://opengeospatial.github.io/ogc-geosparql/geosparql11/sf_geometries.ttl
+- **Description:** should be an sf: simple feature geometry type (http://www.opengis.net/ont/sf#), e.g. sf:Point, sf:Polygon. See https://opengeospatial.github.io/ogc-geosparql/geosparql11/sf_geometries.ttl
 
 ### geosparql:asWKT
 
-- **Cardinality:** Required, Repeatable
-- **Content:** typed string
-- **Description:** geosparql specifies that a well known text (WKT) geometry object has an \@value is a string, and an \@type \"geosparql:wktLiteral\"
+- **Cardinality:** Required
+- **Content:** typed string -- a single object {\"@type\": \"geosparql:wktLiteral\", \"@value\": string}
+- **Description:** geosparql specifies that a well known text (WKT) geometry object has an \@value that is a WKT string (e.g. \'POINT(-76 -18)\'), and an \@type \"geosparql:wktLiteral\". Give \@type as a single string; the array form is deprecated (invalid JSON-LD).
 
 ### geosparql:crs
 
@@ -189,11 +254,38 @@ Artefacts for the core profile are in this [Github repository](https://github.co
 - **Content:** [object reference](#object-reference)
 - **Description:** specify the coordinate reference system for the coordinate numbers in the WKT location description.
 
+## time:Instant
+
+[^ Back to TOC](#table-of-contents)
+
+- A bound of a [time:ProperInterval](#timeproper-interval), located either by a numeric position in a temporal reference system or by a calendar date. Both bounds of one interval use the same form.
+
+### @type
+
+- **Cardinality:** Required -- \'time:Instant\', repeatable
+- **Content:** string:uri
+
+Choice:
+
+### time:inTimePosition
+
+- **Cardinality:** Choice-one of time:inTimePosition, time:inXSDDate is required
+- **Content:** [time:TimePosition](#timetimeposition)
+- **Description:** numeric position of the instant in a temporal reference system, for intervals with numeric age bounds
+
+OR:
+
+### time:inXSDDate
+
+- **Cardinality:** Choice-one of time:inTimePosition, time:inXSDDate is required
+- **Content:** string (xsd:date, YYYY-MM-DD)
+- **Description:** calendar date of the instant, as an xsd:date (YYYY-MM-DD, optionally with a time zone offset), for intervals with calendar date bounds
+
 ## time:Proper Interval
 
 [^ Back to TOC](#table-of-contents)
 
-- Intervals can be bounded by named ordinal eras (e.g. Jurassic, Tang dynasty, Paleolithic) identified by URI, or by numeric bounds that are time coordinates in a specified reference system (implemented by the TimePosition data type). This implementation is a simplified profile based on the [W3C OWL time specification](https://www.w3.org/TR/owl-time/), using the [http://www.w3.org/2006/time#](http://www.w3.org/2006/time) namespace, which is included in the default context for this profile.
+- Intervals can be bounded by named ordinal eras (e.g. Jurassic, Tang dynasty, Paleolithic) identified by URI, by numeric bounds that are time coordinates in a specified reference system (a time:Instant located by the TimePosition data type), or by calendar dates (a time:Instant located by an xsd:date). The calendar-date form is the object alternative to an ISO 8601 interval string, for when the interval needs a description. This implementation is a simplified profile based on the [W3C OWL time specification](https://www.w3.org/TR/owl-time/), using the [http://www.w3.org/2006/time#](http://www.w3.org/2006/time) namespace, which is included in the default context for this profile.
 
 ### @type
 
@@ -211,13 +303,13 @@ Choice:
 ### time:intervalStartedBy
 
 - **Cardinality:** Choice-at least one of time:intervalFinishedBy, time:intervalStartedBy is required
-- **Content:** string or [DefinedTerm](#defined-term)
+- **Content:** string (URI or CURIE of a named era, e.g. isc:LowerDevonian)
 - **Description:** identifier for a named time ordinal era that is older bound of time interval, e.g. \'isc:LowerDevonian\'
 
 ### time:intervalFinishedBy
 
 - **Cardinality:** Choice-at least one of time:intervalFinishedBy, time:intervalStartedBy is required
-- **Content:** string or [DefinedTerm](#defined-term)
+- **Content:** string (URI or CURIE of a named era, e.g. isc:LowerDevonian)
 - **Description:** identifier for a named time ordinal era that is younger bound of time interval, e.g. \'isc:LowerDevonian\'
 
 OR:
@@ -225,14 +317,14 @@ OR:
 ### time:hasBeginning
 
 - **Cardinality:** Choice-at least one of time:hasBeginning, time:hasEnd is required
-- **Content:** [time:TimePosition](#timetimeposition)
-- **Description:** Temporal position for the beginning (older bound) of the interval, located by a numeric value in a temporal reference system
+- **Content:** [time:Instant](#timeinstant)
+- **Description:** Temporal position for the beginning (older bound) of the interval, located by a numeric value in a temporal reference system or by a calendar date
 
 ### time:hasEnd
 
 - **Cardinality:** Choice-at least one of time:hasBeginning, time:hasEnd is required
-- **Content:** [time:TimePosition](#timetimeposition)
-- **Description:** Temporal position for the end (younger bound) of the interval, located by a numeric value in a temporal reference system
+- **Content:** [time:Instant](#timeinstant)
+- **Description:** Temporal position for the end (younger bound) of the interval, located by a numeric value in a temporal reference system or by a calendar date
 
 ## time:TimePosition
 
@@ -246,7 +338,7 @@ OR:
 ### time:hasTRS
 
 - **Cardinality:** Required
-- **Content:** [object reference](#object-reference)
+- **Content:** string.uri or [object reference](#object-reference)
 - **Description:** identifier for a temporal reference system; default is million years before prsent as a decimal number. Default is http://www.opengis.net/def/crs/OGC/0/ChronometricGeologicTime
 
 ### time:numericPosition
@@ -307,5 +399,5 @@ A `schema:DefinedTerm` represents a concept drawn from a controlled vocabulary, 
 ### **inDefinedTermSet**
 
 - **Cardinality:** Optional
-- **Content:** string
+- **Content:** string or [object reference](#object-reference)
 - **Description:** Name for the controlled vocabulary responsible for this keyword.
