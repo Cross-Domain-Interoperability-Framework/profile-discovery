@@ -108,30 +108,30 @@ The `schema:Dataset` that the record describes. This module adds the following o
 
 |property|cardinality|content|
 |-|-|-|
-|`measurementTechnique`|Optional, Repeatable|string, [object reference](#object-reference), [DefinedTerm](#defined-term), or skos:Concept (inline, with skos:prefLabel, skos:definition and skos:inScheme)|
-|`variableMeasured`|Optional, Repeatable|schema:PropertyValue or [PropertyValueSpecification](#propertyvaluespecification)|
-|`spatialCoverage`|Optional, Repeatable|[Place](#place)|
-|`temporalCoverage`|Optional, Repeatable|string (ISO 8601) or [time:ProperInterval](#timeproper-interval)|
+|`schema:measurementTechnique`|Optional, Repeatable|string, [object reference](#object-reference), [DefinedTerm](#defined-term), or skos:Concept (inline, with skos:prefLabel, skos:definition and skos:inScheme)|
+|`schema:variableMeasured`|Optional, Repeatable|schema:PropertyValue or [PropertyValueSpecification](#propertyvaluespecification)|
+|`schema:spatialCoverage`|Optional, Repeatable|[Place](#place)|
+|`schema:temporalCoverage`|Optional, Repeatable|string (ISO 8601) or [time:ProperInterval](#timeproper-interval)|
 
-### measurementTechnique
+### schema:measurementTechnique
 
 * **Cardinality:** Optional, Repeatable
 * **Content:** string, [object reference](#object-reference), [DefinedTerm](#defined-term), or skos:Concept (inline, with skos:prefLabel, skos:definition and skos:inScheme)
 * **Description:** The technique, technology, or methodology used for measurement or determination of the dataset values.
 
-### variableMeasured
+### schema:variableMeasured
 
 * **Cardinality:** Optional, Repeatable
 * **Content:** schema:PropertyValue or [PropertyValueSpecification](#propertyvaluespecification)
 * **Description:** What the dataset measures (e.g. temperature, pressure). Each item requires `@type` and `name`; its properties are tabulated in the variableMeasured column of the [PropertyValue table in the CDIF Core guide](https://github.com/Cross-Domain-Interoperability-Framework/profile-core/blob/main/CDIFCoreImplementationGuide.md#polymorphism-of-propertyvalue).
 
-### spatialCoverage
+### schema:spatialCoverage
 
 * **Cardinality:** Optional, Repeatable
 * **Content:** [Place](#place)
 * **Description:** Geographic extent of the resource content.
 
-### temporalCoverage
+### schema:temporalCoverage
 
 * **Cardinality:** Optional, Repeatable
 * **Content:** string (ISO 8601) or [time:ProperInterval](#timeproper-interval)
@@ -175,21 +175,21 @@ A point location specified with latitude and longitude in decimal degrees, using
 |property|cardinality|content|
 |-|-|-|
 |`@type`|**Required**, Repeatable|string:uri; must include \'schema:GeoCoordinates\'|
-|`latitude`|**Required**|number|
-|`longitude`|**Required**|number|
+|`schema:latitude`|**Required**|number|
+|`schema:longitude`|**Required**|number|
 
 ### @type
 
 * **Cardinality:** Required, Repeatable
 * **Content:** string:uri; must include \'schema:GeoCoordinates\'
 
-### latitude
+### schema:latitude
 
 * **Cardinality:** Required
 * **Content:** number
 * **Description:** Decimal degrees, value \>=-90 and \<= 90.
 
-### longitude
+### schema:longitude
 
 * **Cardinality:** Required
 * **Content:** number
@@ -204,21 +204,21 @@ CDIF limits schema:GeoShape to a box or line (schema.org includes other options)
 |property|cardinality|content|
 |-|-|-|
 |`@type`|**Required**, Repeatable|string:uri; must include \'GeoShape\'|
-|`box`|Required if no line|string|
-|`line`|Required if no box|string|
+|`schema:box`|Required if no line|string|
+|`schema:line`|Required if no box|string|
 
 ### @type
 
 * **Cardinality:** Required, Repeatable
 * **Content:** string:uri; must include \'GeoShape\'
 
-### box
+### schema:box
 
 * **Cardinality:** Required if no line
 * **Content:** string
 * **Description:** A rectangular (in lat-long space) extent specified by two points, the first in the lower left (southwest) corner and the second in the upper right (northeast) corner. The schema.org [GeoShape](https://schema.org/GeoShape) documentation states *Either whitespace or commas can be used to separate latitude and longitude; whitespace should be used when writing a list of several such points*.\" Since the box is a list of points, a space should be used to separate the latitude and longitude values. The two corner coordinate points are separated by a space. \'East longitude\' means positive longitude values are east of the prime (Greenwich) meridian.
 
-### line
+### schema:line
 
 * **Cardinality:** Required if no box
 * **Content:** string
@@ -232,9 +232,9 @@ A named or geolocated place; the value of `spatialCoverage`. At least one of nam
 
 |property|cardinality|content|
 |-|-|-|
-|`name`|Required if no identifier, geo, or geosparql:hasGeometry|string or [DefinedTerm](#defined-term)|
-|`identifier`|Required if no name, geo, or geosparql:hasGeometry|string or schema:PropertyValue (as defined in the CDIF Core guide)|
-|`geo`|Required if no name, identifier, or geosparql:hasGeometry|[GeoCoordinates](#geocoordinates) or [GeoShape](#geoshape)|
+|`schema:name`|Required if no identifier, geo, or geosparql:hasGeometry|string or [DefinedTerm](#defined-term)|
+|`schema:identifier`|Required if no name, geo, or geosparql:hasGeometry|string or schema:PropertyValue (as defined in the CDIF Core guide)|
+|`schema:geo`|Required if no name, identifier, or geosparql:hasGeometry|[GeoCoordinates](#geocoordinates) or [GeoShape](#geoshape)|
 |`geosparql:hasGeometry`|Required if no name, identifier, or geo|[sf:SimpleFeature](#sfsimplefeature)|
 |`@type`|Optional, Repeatable|string:uri; must include \'schema:Place\' when present|
 
@@ -243,19 +243,19 @@ A named or geolocated place; the value of `spatialCoverage`. At least one of nam
 * **Cardinality:** Optional, Repeatable
 * **Content:** string:uri; must include \'schema:Place\' when present
 
-### name
+### schema:name
 
 * **Cardinality:** Required if no identifier, geo, or geosparql:hasGeometry
 * **Content:** string or [DefinedTerm](#defined-term)
 * **Description:** A place name for the location, either as a string or a DefinedTerm from a gazetteer.
 
-### identifier
+### schema:identifier
 
 * **Cardinality:** Required if no name, geo, or geosparql:hasGeometry
 * **Content:** string or schema:PropertyValue (as defined in the CDIF Core guide)
 * **Description:** Formal identifier for the place (e.g. a ROR identifier for a facility).
 
-### geo
+### schema:geo
 
 * **Cardinality:** Required if no name, identifier, or geosparql:hasGeometry
 * **Content:** [GeoCoordinates](#geocoordinates) or [GeoShape](#geoshape)
@@ -287,14 +287,14 @@ which owns the WebAPI and Action shapes and reaches them from `query-input`.
 |property|cardinality|content|
 |-|-|-|
 |`@type`|**Required**, Repeatable|string:uri; must include `'PropertyValueSpecification'`|
-|`description`|Optional|string|
+|`schema:description`|Optional|string|
 
 ### @type
 
 * **Cardinality:** Required, Repeatable
 * **Content:** string:uri; must include `'PropertyValueSpecification'`
 
-### description
+### schema:description
 
 * **Cardinality:** Optional
 * **Content:** string
@@ -376,14 +376,14 @@ Intervals can be bounded by named ordinal eras (e.g. Jurassic, Tang dynasty, Pal
 |`time:intervalFinishedBy`|Choice-at least one of time:intervalFinishedBy, time:intervalStartedBy is required|string (URI or CURIE of a named era, e.g. isc:LowerDevonian)|
 |`time:hasBeginning`|Choice-at least one of time:hasBeginning, time:hasEnd is required|[time:Instant](#timeinstant)|
 |`time:hasEnd`|Choice-at least one of time:hasBeginning, time:hasEnd is required|[time:Instant](#timeinstant)|
-|`description`|Optional|string|
+|`schema:description`|Optional|string|
 
 ### @type
 
 * **Cardinality:** Required, Repeatable
 * **Content:** string:uri; must include \'time:ProperInterval\'
 
-### description
+### schema:description
 
 * **Cardinality:** Optional
 * **Content:** string
@@ -475,35 +475,35 @@ A `schema:DefinedTerm` represents a concept drawn from a controlled vocabulary, 
 |property|cardinality|content|
 |-|-|-|
 |`@type`|**Required**, Repeatable|string.uri; must include 'DefinedTerm'|
-|`name`|Required if no identifier or termCode|string|
-|`identifier`|Required if no name or termCode|string.uri or schema:PropertyValue (as defined in the CDIF Core guide)|
-|`termCode`|Required if no name or identifier|string|
-|`inDefinedTermSet`|Optional|string or [object reference](#object-reference)|
+|`schema:name`|Required if no identifier or termCode|string|
+|`schema:identifier`|Required if no name or termCode|string.uri or schema:PropertyValue (as defined in the CDIF Core guide)|
+|`schema:termCode`|Required if no name or identifier|string|
+|`schema:inDefinedTermSet`|Optional|string or [object reference](#object-reference)|
 
-### **@type**
+### @type
 
 * **Cardinality:** Required, Repeatable
 * **Content:** string.uri; must include 'DefinedTerm'
 
-### **name**
+### schema:name
 
 * **Cardinality:** Required if no identifier or termCode
 * **Content:** string
 * **Description:** label for the term
 
-### **identifier**
+### schema:identifier
 
 * **Cardinality:** Required if no name or termCode
 * **Content:** string.uri or schema:PropertyValue (as defined in the CDIF Core guide)
 * **Description:** an identifier string or PropertyValue object specifying the identifier for a term
 
-### **termCode**
+### schema:termCode
 
 * **Cardinality:** Required if no name or identifier
 * **Content:** string
 * **Description:** A representative code for this keyword in the controlled vocabulary. Analogous to `skos:Notation`.
 
-### **inDefinedTermSet**
+### schema:inDefinedTermSet
 
 * **Cardinality:** Optional
 * **Content:** string or [object reference](#object-reference)
