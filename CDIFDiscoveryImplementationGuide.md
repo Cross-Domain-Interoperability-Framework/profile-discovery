@@ -5,7 +5,7 @@
 - [Purpose and scope](#purpose-and-scope)
 - [Conformance](#conformance)
   - [Validation](#validation)
-- [Provenance of the artifacts](#provenance-of-the-artifacts)
+- [Provenance of the artefacts](#provenance-of-the-artefacts)
 - [Classes](#classes)
   - [Dataset Properties added by Discovery Profile](#dataset-properties-added-by-discovery-profile)
   - [dqv:QualityMeasurement](#dqvqualitymeasurement)
@@ -31,7 +31,7 @@ The **CDIF Discovery profile module** (`cdifDiscovery`) defines optional propert
 
 [^ Back to TOC](#table-of-contents)
 
-A resource conforms to the CDIF Discovery profile when its catalog record declares conformance the Discovery profile identifier. The catalog record is carried on `schema:subjectOf` as a `dcat:CatalogRecord`:
+A resource conforms to the CDIF Discovery profile when its catalogue record declares conformance the Discovery profile identifier. The catalogue record is carried on `schema:subjectOf` as a `dcat:CatalogRecord`:
 
 ```json
 "schema:subjectOf": {
@@ -50,7 +50,7 @@ A record conforming to several profiles lists every profile IRI in `dcterms:conf
 
 Other properties added in the discovery profile are optional; conformance only requires that the constraints on the properties in the JSON schema and SHACL rules are satisfied.
 
-`schema:subjectOf` is required, and its `dcterms:conformsTo` must include `https://w3id.org/cdif/discovery/2.0`; that pin is what this module adds to the catalog record. The other mandatory properties of a CDIF record (`@id`, `@type`, `name`, `identifier`, `dateModified`, `license` or `conditionsOfAccess`, `url` or `distribution`, and the `https://w3id.org/cdif/core/2.0` declaration on `schema:subjectOf`) come from the core profile (`cdifCore`), which this module does not include. Validate a complete discovery record against the CoreDiscovery composite (cdifCore + cdifDiscovery), published as [doc-corediscovery](https://github.com/Cross-Domain-Interoperability-Framework/doc-corediscovery).
+`schema:subjectOf` is required, and its `dcterms:conformsTo` must include `https://w3id.org/cdif/discovery/2.0`; that pin is what this module adds to the catalogue record. The other mandatory properties of a CDIF record (`@id`, `@type`, `name`, `identifier`, `dateModified`, `license` or `conditionsOfAccess`, `url` or `distribution`, and the `https://w3id.org/cdif/core/2.0` declaration on `schema:subjectOf`) come from the core profile (`cdifCore`), which this module does not include. Validate a complete discovery record against the CoreDiscovery composite (cdifCore + cdifDiscovery), published as [doc-corediscovery](https://github.com/Cross-Domain-Interoperability-Framework/doc-corediscovery).
 
 ## Validation
 
@@ -68,7 +68,7 @@ python FrameAndValidate.py examples/exampleCDIFDiscovery.json --validate \
 
 Validation is **open-world**: properties not described by the profile are allowed and do not cause failures. This lets domain extensions and source-specific properties coexist with the CDIF core.
 
-# Provenance of the artifacts
+# Provenance of the artefacts
 
 [^ Back to TOC](#table-of-contents)
 
@@ -104,7 +104,7 @@ Values that are structures rather than classes in their own right — object ref
 
 [^ Back to TOC](#table-of-contents)
 
-The `schema:Dataset` that the record describes. This module adds the following optional discovery properties to it; the remaining Dataset properties come from the core profile. The catalog record's discovery conformance declaration on `schema:subjectOf` is described under [Conformance](#conformance).
+The `schema:Dataset` that the record describes. This module adds the following optional discovery properties to it; the remaining Dataset properties come from the core profile. The catalogue record's discovery conformance declaration on `schema:subjectOf` is described under [Conformance](#conformance).
 
 |property|cardinality|content|
 |-|-|-|
@@ -367,7 +367,7 @@ OR:
 
 [^ Back to TOC](#table-of-contents)
 
-Intervals can be bounded by named ordinal eras (e.g. Jurassic, Tang dynasty, Paleolithic) identified by URI, by numeric bounds that are time coordinates in a specified reference system (a time:Instant located by the TimePosition data type), or by calendar dates (a time:Instant located by an xsd:date). The calendar-date form is the object alternative to an ISO 8601 interval string, for when the interval needs a description. This implementation is a simplified profile based on the [W3C OWL time specification](https://www.w3.org/TR/owl-time/), using the [http://www.w3.org/2006/time#](http://www.w3.org/2006/time) namespace, which is included in the default context for this profile.
+Intervals can be bounded by named ordinal eras (e.g. Jurassic, Tang dynasty, Palaeolithic) identified by URI, by numeric bounds that are time coordinates in a specified reference system (a time:Instant located by the TimePosition data type), or by calendar dates (a time:Instant located by an xsd:date). The calendar-date form is the object alternative to an ISO 8601 interval string, for when the interval needs a description. This implementation is a simplified profile based on the [W3C OWL time specification](https://www.w3.org/TR/owl-time/), using the [http://www.w3.org/2006/time#](http://www.w3.org/2006/time) namespace, which is included in the default context for this profile.
 
 |property|cardinality|content|
 |-|-|-|
@@ -438,7 +438,7 @@ The numeric position of a [time:Instant](#timeinstant) in a temporal reference s
 
 * **Cardinality:** Required
 * **Content:** string.uri or [object reference](#object-reference)
-* **Description:** identifier for a temporal reference system; default is million years before prsent as a decimal number. Default is http://www.opengis.net/def/crs/OGC/0/ChronometricGeologicTime
+* **Description:** identifier for a temporal reference system; default is million years before present as a decimal number. Default is http://www.opengis.net/def/crs/OGC/0/ChronometricGeologicTime
 
 ### time:numericPosition
 
