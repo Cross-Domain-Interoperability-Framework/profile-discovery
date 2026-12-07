@@ -10,6 +10,13 @@
 @prefix time: <http://www.w3.org/2006/time#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
+cdifd:AdditionalTypeUriShouldBeIRIShape a sh:NodeShape ;
+    sh:message "schema:additionalType value looks like a URI or CURIE (prefix:localname) but is serialized as a string literal. Serialize URI values as JSON-LD IRI references: {\"@id\":\"...\"}. Free-label strings like 'MaterialSample' remain valid as strings; schema:DefinedTerm objects are also permitted." ;
+    sh:or ( [ sh:nodeKind sh:IRI ] [ sh:class schema:DefinedTerm ] [ sh:datatype xsd:string ;
+                sh:not [ sh:pattern "^[A-Za-z][A-Za-z0-9+.\\-]*:[^\\s\"]+$" ] ] ) ;
+    sh:severity sh:Violation ;
+    sh:targetObjectsOf schema:additionalType .
+
 cdifd:CDIFDefinedTermShape a sh:NodeShape ;
     sh:message "A DefinedTerm must have a name (label), an identifier, OR a termCode. All three are recommended." ;
     sh:or ( [ sh:property [ sh:message "a defined term should have an identifier that is a resolvable URI" ;
@@ -284,6 +291,13 @@ cdifd:ConceptShape a sh:NodeShape ;
             sh:path skos:prefLabel ],
         cdifd:conceptPrefLabelProperty ;
     sh:targetClass skos:Concept .
+
+cdifd:PropertyIDUriShouldBeIRIShape a sh:NodeShape ;
+    sh:message "schema:propertyID value looks like a URI or CURIE (prefix:localname) but is serialized as a string literal. Serialize URI values as JSON-LD IRI references: {\"@id\":\"...\"}. Free-label strings like 'temperature' remain valid as strings." ;
+    sh:or ( [ sh:nodeKind sh:IRI ] [ sh:class schema:DefinedTerm ] [ sh:datatype xsd:string ;
+                sh:not [ sh:pattern "^[A-Za-z][A-Za-z0-9+.\\-]*:[^\\s\"]+$" ] ] ) ;
+    sh:severity sh:Violation ;
+    sh:targetObjectsOf schema:propertyID .
 
 cdifd:conceptBroaderNotSelfShape a sh:NodeShape ;
     sh:sparql [ sh:message "A Concept must not declare itself as skos:broader (reflexive hierarchy)." ;
