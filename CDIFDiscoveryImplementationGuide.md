@@ -147,7 +147,7 @@ A quality measurement reported to assess the resource: it names the measure and 
 |-|-|-|
 |`@type`|**Required**, Repeatable|string:uri; must include \'dqv:QualityMeasurement\'|
 |`dqv:isMeasurementOf`|**Required**|string, [object reference](#object-reference), or [DefinedTerm](#defined-term)|
-|`dqv:value`|**Required**|string or number|
+|`dqv:value`|**Required**|string, number or [DefinedTerm](#defined-term)|
 
 ### @type
 
@@ -163,8 +163,8 @@ A quality measurement reported to assess the resource: it names the measure and 
 ### dqv:value
 
 * **Cardinality:** Required
-* **Content:** string or number
-* **Description:** specifies the value of the measure specified
+* **Content:** string, number or [DefinedTerm](#defined-term)
+* **Description:** specifies the value of the measure specified Use a `schema:DefinedTerm` for a result taken from a vocabulary.
 
 ## GeoCoordinates
 
@@ -265,7 +265,7 @@ A named or geolocated place; the value of `spatialCoverage`. At least one of nam
 
 * **Cardinality:** Required if no name, identifier, or geo
 * **Content:** [sf:SimpleFeature](#sfsimplefeature)
-* **Description:** A single WKT geometry. The location should be the same as the geo point, or contained within the geo bounding box.
+* **Description:** A single geometry object. The location should be the same as the geo point, or contained within the geo bounding box.
 
 ## PropertyValueSpecification
 
@@ -308,20 +308,20 @@ The value of a [Place](#place)'s `geosparql:hasGeometry`: a single object (not a
 
 |property|cardinality|content|
 |-|-|-|
-|`geosparql:asWKT`|**Required**|typed string -- a single object {\"@type\": \"geosparql:wktLiteral\", \"@value\": string}|
-|`@type`|Optional, Repeatable|string:uri|
+|`geosparql:asWKT`|**Required**, Repeatable|array of one or more typed strings, each {\"@type\": \"geosparql:wktLiteral\", \"@value\": string}|
+|`@type`|**Required**|array holding exactly one `sf:` geometry type|
 
 ### @type
 
-* **Cardinality:** Optional, Repeatable
-* **Content:** string:uri
-* **Description:** should be one of sf:Point, sf:LineString, sf:Polygon, sf:MultiPoint, sf:MultiLineString, sf:MultiPolygon or sf:GeometryCollection (sf: is http://www.opengis.net/ont/sf#). SHACL reports a Warning when the type is missing or is anything else. See https://opengeospatial.github.io/ogc-geosparql/geosparql11/sf_geometries.ttl
+* **Cardinality:** Required
+* **Content:** array holding one string
+* **Description:** an array holding exactly one of sf:Point, sf:LineString, sf:Polygon, sf:MultiPoint, sf:MultiLineString, sf:MultiPolygon or sf:GeometryCollection (sf: is http://www.opengis.net/ont/sf#). The JSON Schema rejects a geometry without it or with any other type; SHACL reports a Warning. See https://opengeospatial.github.io/ogc-geosparql/geosparql11/sf_geometries.ttl
 
 ### geosparql:asWKT
 
-* **Cardinality:** Required
-* **Content:** typed string -- a single object {\"@type\": \"geosparql:wktLiteral\", \"@value\": string}
-* **Description:** geosparql specifies that a well known text (WKT) geometry object has an \@value that is a WKT string (e.g. \'POINT(-76 -18)\'), and an \@type \"geosparql:wktLiteral\". Give \@type as a single string; the array form is deprecated (invalid JSON-LD). The coordinate reference system is CRS84 (longitude then latitude) unless the string starts with another CRS IRI in angle brackets, e.g. `<http://www.opengis.net/def/crs/EPSG/0/4326> POINT(-18 -76)`.
+* **Cardinality:** Required, Repeatable
+* **Content:** array of one or more typed strings, each {\"@type\": \"geosparql:wktLiteral\", \"@value\": string}
+* **Description:** geosparql specifies that a well known text (WKT) geometry object has an \@value that is a WKT string (e.g. \'POINT(-76 -18)\'), and an \@type \"geosparql:wktLiteral\". Give \@type as a single string; the array form is deprecated (invalid JSON-LD). The coordinate reference system is CRS84 (longitude then latitude) unless the string starts with another CRS IRI in angle brackets, e.g. `<http://www.opengis.net/def/crs/EPSG/0/4326> POINT(-18 -76)`. The value is an array, even for one string; repeat it to give the same geometry in more than one coordinate reference system.
 
 ## time:Instant
 
@@ -365,8 +365,8 @@ Intervals can be bounded by named ordinal eras (e.g. Jurassic, Tang dynasty, Pal
 |property|cardinality|content|
 |-|-|-|
 |`@type`|**Required**, Repeatable|string:uri; must include \'time:ProperInterval\'|
-|`time:intervalStartedBy`|Choice-at least one of time:intervalFinishedBy, time:intervalStartedBy is required|string (URI or CURIE of a named era, e.g. isc:LowerDevonian)|
-|`time:intervalFinishedBy`|Choice-at least one of time:intervalFinishedBy, time:intervalStartedBy is required|string (URI or CURIE of a named era, e.g. isc:LowerDevonian)|
+|`time:intervalStartedBy`|Choice-at least one of time:intervalFinishedBy, time:intervalStartedBy is required|[object reference](#object-reference) to a named era, e.g. `{"@id": "isc:LowerDevonian"}`|
+|`time:intervalFinishedBy`|Choice-at least one of time:intervalFinishedBy, time:intervalStartedBy is required|[object reference](#object-reference) to a named era, e.g. `{"@id": "isc:LowerDevonian"}`|
 |`time:hasBeginning`|Choice-at least one of time:hasBeginning, time:hasEnd is required|[time:Instant](#timeinstant)|
 |`time:hasEnd`|Choice-at least one of time:hasBeginning, time:hasEnd is required|[time:Instant](#timeinstant)|
 |`schema:description`|Optional|string|
@@ -387,13 +387,13 @@ Choice:
 ### time:intervalStartedBy
 
 * **Cardinality:** Choice-at least one of time:intervalFinishedBy, time:intervalStartedBy is required
-* **Content:** string (URI or CURIE of a named era, e.g. isc:LowerDevonian)
+* **Content:** [object reference](#object-reference) to a named era, e.g. `{"@id": "isc:LowerDevonian"}`
 * **Description:** identifier for a named time ordinal era that is older bound of time interval, e.g. \'isc:LowerDevonian\'
 
 ### time:intervalFinishedBy
 
 * **Cardinality:** Choice-at least one of time:intervalFinishedBy, time:intervalStartedBy is required
-* **Content:** string (URI or CURIE of a named era, e.g. isc:LowerDevonian)
+* **Content:** [object reference](#object-reference) to a named era, e.g. `{"@id": "isc:LowerDevonian"}`
 * **Description:** identifier for a named time ordinal era that is younger bound of time interval, e.g. \'isc:LowerDevonian\'
 
 OR:
