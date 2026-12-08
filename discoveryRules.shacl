@@ -75,7 +75,7 @@ cdifd:CDIFDiscoveryConformsToShape a sh:NodeShape ;
             sh:message "A catalog record on a dataset using CDIF discovery properties should include dcterms:conformsTo <https://w3id.org/cdif/discovery/2.0>." ;
             sh:minCount 1 ;
             sh:path dcterms:conformsTo ;
-            sh:severity sh:Warning ] ;
+            sh:severity sh:Violation ] ;
     sh:target [ a sh:SPARQLTarget ;
             sh:select """
     		PREFIX schema: <http://schema.org/>
@@ -319,6 +319,29 @@ cdifd:definedTermValueShape a sh:NodeShape ;
             sh:path schema:identifier ] ;
     sh:targetClass schema:DefinedTerm .
 
+cdifd:geometryWktKeywordShape a sh:NodeShape ;
+    sh:severity sh:Warning ;
+    sh:sparql [ a sh:SPARQLConstraint ;
+            sh:message "The geosparql:asWKT string does not start with the keyword for the geometry's sf: type." ;
+            sh:select """
+            PREFIX sf: <http://www.opengis.net/ont/sf#>
+            PREFIX geosparql: <http://www.opengis.net/ont/geosparql#>
+            SELECT $this WHERE {
+                $this a ?type ; geosparql:asWKT ?wkt .
+                BIND(UCASE(REPLACE(STR(?wkt), "^[^A-Za-z<]*(<[^>]*>)?[^A-Za-z]*", "")) AS ?body)
+                FILTER(
+                    (?type = sf:Point && !STRSTARTS(?body, "POINT")) ||
+                    (?type = sf:LineString && !STRSTARTS(?body, "LINESTRING")) ||
+                    (?type = sf:Polygon && !STRSTARTS(?body, "POLYGON")) ||
+                    (?type = sf:MultiPoint && !STRSTARTS(?body, "MULTIPOINT")) ||
+                    (?type = sf:MultiLineString && !STRSTARTS(?body, "MULTILINESTRING")) ||
+                    (?type = sf:MultiPolygon && !STRSTARTS(?body, "MULTIPOLYGON")) ||
+                    (?type = sf:GeometryCollection && !STRSTARTS(?body, "GEOMETRYCOLLECTION"))
+                )
+            }
+        """ ] ;
+    sh:targetObjectsOf geosparql:hasGeometry .
+
 cdifd:geometryWktShape a sh:NodeShape ;
     sh:property [ sh:message "A geosparql:hasGeometry geometry must carry a geosparql:asWKT value." ;
             sh:minCount 1 ;
@@ -328,10 +351,10 @@ cdifd:geometryWktShape a sh:NodeShape ;
             sh:path geosparql:asWKT ;
             sh:severity sh:Warning ],
         [ sh:in ( <http://www.opengis.net/ont/sf#Point> <http://www.opengis.net/ont/sf#LineString> <http://www.opengis.net/ont/sf#Polygon> <http://www.opengis.net/ont/sf#MultiPoint> <http://www.opengis.net/ont/sf#MultiLineString> <http://www.opengis.net/ont/sf#MultiPolygon> <http://www.opengis.net/ont/sf#GeometryCollection> ) ;
-            sh:message "A geometry should be typed with one of sf:Point, sf:LineString, sf:Polygon, sf:MultiPoint, sf:MultiLineString, sf:MultiPolygon or sf:GeometryCollection." ;
+            sh:maxCount 1 ;
+            sh:message "A geometry must be typed with exactly one of sf:Point, sf:LineString, sf:Polygon, sf:MultiPoint, sf:MultiLineString, sf:MultiPolygon or sf:GeometryCollection." ;
             sh:minCount 1 ;
-            sh:path rdf:type ;
-            sh:severity sh:Warning ] ;
+            sh:path rdf:type ] ;
     sh:targetObjectsOf geosparql:hasGeometry .
 
 cdifd:prefLabelUniqueLangShape a sh:NodeShape ;
@@ -349,8 +372,8 @@ cdifd:qualityMeasurementNode a sh:NodeShape ;
         [ sh:message "a dataquality measurement must report a result value" ;
             sh:minCount 1 ;
             sh:path dqv:value ],
-        [ sh:message "dqv:value must be a string or a number; name a vocabulary term in dqv:isMeasurementOf, not in the result." ;
-            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype xsd:decimal ] [ sh:datatype xsd:integer ] [ sh:datatype xsd:double ] ) ;
+        [ sh:message "dqv:value must be a string, a number or a schema:DefinedTerm." ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype xsd:decimal ] [ sh:datatype xsd:integer ] [ sh:datatype xsd:double ] [ sh:class schema:DefinedTerm ] ) ;
             sh:path dqv:value ] ;
     sh:targetClass dqv:QualityMeasurement .
 
@@ -386,7 +409,13 @@ cdifd:timeIntervalNode a sh:NodeShape ;
                         sh:path time:hasEnd ] ] [ sh:property [ sh:minCount 1 ;
                         sh:path time:intervalStartedBy ] ] [ sh:property [ sh:minCount 1 ;
                         sh:path time:intervalFinishedBy ] ] ) ;
-    sh:property [ sh:message "A time interval beginning must be typed time:Instant and give either a time:inTimePosition that is a time:TimePosition, or a time:inXSDDate (YYYY-MM-DD)" ;
+    sh:property [ sh:message "time:intervalStartedBy must be an @id reference to a named era" ;
+            sh:nodeKind sh:IRI ;
+            sh:path time:intervalStartedBy ],
+        [ sh:message "time:intervalFinishedBy must be an @id reference to a named era" ;
+            sh:nodeKind sh:IRI ;
+            sh:path time:intervalFinishedBy ],
+        [ sh:message "A time interval beginning must be typed time:Instant and give either a time:inTimePosition that is a time:TimePosition, or a time:inXSDDate (YYYY-MM-DD)" ;
             sh:or ( cdifd:numericInstantShape cdifd:calendarInstantShape ) ;
             sh:path time:hasBeginning ],
         [ sh:message "A time interval end must be typed time:Instant and give either a time:inTimePosition that is a time:TimePosition, or a time:inXSDDate (YYYY-MM-DD)" ;
