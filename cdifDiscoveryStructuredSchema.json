@@ -819,13 +819,10 @@
             ]
           },
           "dqv:value": {
-            "description": "The reported result of the quality measure: a string, a number, or a schema:DefinedTerm for a result taken from a vocabulary. The measure itself is identified in dqv:isMeasurementOf.",
+            "description": "The reported result of the quality measure: a string, or a schema:DefinedTerm for a result taken from a vocabulary. Not a number (review S49). The measure itself is identified in dqv:isMeasurementOf.",
             "anyOf": [
               {
                 "type": "string"
-              },
-              {
-                "type": "number"
               },
               {
                 "$ref": "#/$defs/DefinedTerm"
