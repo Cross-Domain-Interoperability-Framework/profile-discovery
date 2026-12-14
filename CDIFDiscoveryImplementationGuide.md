@@ -146,8 +146,8 @@ A quality measurement reported to assess the resource: it names the measure and 
 |property|cardinality|content|
 |-|-|-|
 |`@type`|**Required**, Repeatable|string:uri; must include \'dqv:QualityMeasurement\'|
-|`dqv:isMeasurementOf`|**Required**|string, [object reference](#object-reference), or [DefinedTerm](#defined-term)|
-|`dqv:value`|**Required**|string, number or [DefinedTerm](#defined-term)|
+|`dqv:isMeasurementOf`|**Required**, Repeatable|array of: string, [object reference](#object-reference), [DefinedTerm](#defined-term), or skos:Concept|
+|`dqv:value`|**Required**|string, [object reference](#object-reference), [DefinedTerm](#defined-term), or skos:Concept|
 
 ### @type
 
@@ -156,14 +156,14 @@ A quality measurement reported to assess the resource: it names the measure and 
 
 ### dqv:isMeasurementOf
 
-* **Cardinality:** Required
-* **Content:** string, [object reference](#object-reference), or [DefinedTerm](#defined-term)
+* **Cardinality:** Required, Repeatable
+* **Content:** array of: string, [object reference](#object-reference), [DefinedTerm](#defined-term), or skos:Concept
 * **Description:** specifies the quality measure type whose value is specified in this QualityMeasurement
 
 ### dqv:value
 
 * **Cardinality:** Required
-* **Content:** string, number or [DefinedTerm](#defined-term)
+* **Content:** string, [object reference](#object-reference), [DefinedTerm](#defined-term), or skos:Concept
 * **Description:** specifies the value of the measure specified Use a `schema:DefinedTerm` for a result taken from a vocabulary.
 
 ## GeoCoordinates
