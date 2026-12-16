@@ -495,7 +495,7 @@
       "@type": [
         "dqv:QualityMeasurement"
       ],
-      "dqv:isMeasurementOf": [{
+      "dqv:isMeasurementOf": {
         "@type": [
           "schema:DefinedTerm"
         ],
@@ -503,14 +503,14 @@
         "schema:identifier": "https://vocab.nerc.ac.uk/collection/P01/current/TEMPACCR/",
         "schema:inDefinedTermSet": "https://vocab.nerc.ac.uk/collection/P01/current/",
         "schema:termCode": "TEMPACCR"
-      }],
+      },
       "dqv:value": "±0.001°C (ITS-90)"
     },
     {
       "@type": [
         "dqv:QualityMeasurement"
       ],
-      "dqv:isMeasurementOf": ["Completeness"],
+      "dqv:isMeasurementOf": "Completeness",
       "dqv:value": "Complete"
     }
   ],
