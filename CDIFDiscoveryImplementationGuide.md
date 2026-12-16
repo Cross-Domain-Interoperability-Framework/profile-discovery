@@ -146,7 +146,7 @@ A quality measurement reported to assess the resource: it names the measure and 
 |property|cardinality|content|
 |-|-|-|
 |`@type`|**Required**, Repeatable|string:uri; must include \'dqv:QualityMeasurement\'|
-|`dqv:isMeasurementOf`|**Required**, Repeatable|array of: string, [object reference](#object-reference), [DefinedTerm](#defined-term), or skos:Concept|
+|`dqv:isMeasurementOf`|**Required**|string, [object reference](#object-reference), [DefinedTerm](#defined-term), or skos:Concept|
 |`dqv:value`|**Required**|string, [object reference](#object-reference), [DefinedTerm](#defined-term), or skos:Concept|
 
 ### @type
@@ -156,9 +156,9 @@ A quality measurement reported to assess the resource: it names the measure and 
 
 ### dqv:isMeasurementOf
 
-* **Cardinality:** Required, Repeatable
-* **Content:** array of: string, [object reference](#object-reference), [DefinedTerm](#defined-term), or skos:Concept
-* **Description:** specifies the quality measure type whose value is specified in this QualityMeasurement
+* **Cardinality:** Required
+* **Content:** string, [object reference](#object-reference), [DefinedTerm](#defined-term), or skos:Concept
+* **Description:** specifies the quality measure type whose value is specified in this QualityMeasurement. A quality measurement names one measure, the one its `dqv:value` reports.
 
 ### dqv:value
 
@@ -236,12 +236,12 @@ A named or geolocated place; the value of `spatialCoverage`. At least one of nam
 |`schema:identifier`|Required if no name, geo, or geosparql:hasGeometry|string or schema:PropertyValue (as defined in the CDIF Core guide)|
 |`schema:geo`|Required if no name, identifier, or geosparql:hasGeometry|[GeoCoordinates](#geocoordinates) or [GeoShape](#geoshape)|
 |`geosparql:hasGeometry`|Required if no name, identifier, or geo|[sf:SimpleFeature](#sfsimplefeature)|
-|`@type`|Optional, Repeatable|string:uri; must include \'schema:Place\' when present|
+|`@type`|**Required**, Repeatable|string:uri; must include \'schema:Place\'|
 
 ### @type
 
-* **Cardinality:** Optional, Repeatable
-* **Content:** string:uri; must include \'schema:Place\' when present
+* **Cardinality:** Required, Repeatable
+* **Content:** string:uri; must include \'schema:Place\'
 
 ### schema:name
 
